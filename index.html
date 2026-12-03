@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="도토리 문화생활" />
-  <title>도토리 문화생활</title>
+  <meta name="apple-mobile-web-app-title" content="토리의 문화생활" />
+  <title>토리의 문화생활</title>
 
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon.png" />
@@ -156,33 +156,52 @@
       width: 30px; height: 30px; font-size: 16px; cursor: pointer;
     }
 
-    /* 필터 바 */
-    .filter-row {
-      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
-      padding-bottom: 8px;
+    /* 통합 세그먼트 필터 바 */
+    .seg-bar {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 2px;
     }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .status-scroll {
-      display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
+    .seg-bar + .seg-bar {
+      margin-top: 8px;
     }
-    .status-scroll::-webkit-scrollbar { display: none; }
-
-    .pill {
-      flex-shrink: 0;
-      min-height: 38px;
-      padding: 9px 15px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text-sub); font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: 0.12s;
-      display: inline-flex; align-items: center; justify-content: center;
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      height: 36px;
+      padding: 0 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
-    .pill.active {
-      background: var(--primary); color: #fff;
-      border-color: var(--primary);
+    .seg-tab:active {
+      opacity: 0.8;
     }
-    .pill.sm {
-      min-height: 36px;
-      padding: 8px 12px; font-size: 13px;
+    .seg-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(89, 54, 28, 0.18);
+    }
+    .seg-bar.sm .seg-tab {
+      height: 34px;
+      font-size: 12.5px;
+      padding: 0 2px;
     }
 
     /* 목록 서브 툴바 (개수 + 커스텀 정렬 캡슐) */
@@ -642,9 +661,9 @@
   <div id="lockScreen" class="lock-screen">
     <div class="lock-card">
       <div class="lock-icon">
-        <img src="./icon.png" alt="도토리" onerror="this.parentElement.textContent='🌰';" />
+        <img src="./icon.png" alt="토리" onerror="this.parentElement.textContent='🌰';" />
       </div>
-      <h1 class="lock-title">도토리 문화생활</h1>
+      <h1 class="lock-title">토리의 문화생활</h1>
       <p class="lock-sub">암호를 입력해 기록을 불러오세요</p>
       <input id="pwInput" type="password" class="lock-input" placeholder="암호 입력" autocomplete="current-password" />
       <label class="lock-check">
@@ -663,7 +682,7 @@
           <span class="brand-badge">
             <img src="./icon.png" alt="" onerror="this.parentElement.textContent='🌰';" />
           </span>
-          <span>도토리 문화생활</span>
+          <span>토리의 문화생활</span>
         </div>
         <div class="header-actions">
           <button id="btnSearchToggle" class="icon-btn" title="검색">🔍</button>
@@ -677,8 +696,8 @@
         <button id="searchClear" class="search-clear">✕</button>
       </div>
 
-      <div id="subCatRow" class="filter-row"></div>
-      <div id="statusRow" class="status-scroll"></div>
+      <div id="subCatRow" class="seg-bar"></div>
+      <div id="statusRow" class="seg-bar sm"></div>
     </header>
 
     <div class="list-toolbar">
@@ -1115,7 +1134,7 @@
   function renderFilters() {
     const subs = ["전체", ...CATEGORIES[state.category].subs];
     $("subCatRow").innerHTML = subs.map(s => `
-      <button class="pill ${state.subCategory === s ? "active" : ""}" onclick="selectSubCat('${s}')">${s}</button>
+      <button type="button" class="seg-tab ${state.subCategory === s ? "active" : ""}" onclick="selectSubCat('${s}')">${s}</button>
     `).join("");
 
     const catItems = state.items.filter(i => i.category === state.category && (state.subCategory === "전체" || i.subCategory === state.subCategory));
@@ -1128,7 +1147,7 @@
         const count = catItems.filter(i => i.status === st).length;
         label = `${st} ${count}`;
       }
-      return `<button class="pill sm ${state.status === st ? "active" : ""}" onclick="selectStatus('${st}')">${label}</button>`;
+      return `<button type="button" class="seg-tab ${state.status === st ? "active" : ""}" onclick="selectStatus('${st}')">${label}</button>`;
     }).join("");
   }
 
@@ -1229,7 +1248,6 @@
     state.status = st;
     renderFilters();
     renderList();
-    document.querySelector("#statusRow .pill.active")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
   }
 
   // ===== 원터치 +1 =====
