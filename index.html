@@ -1220,15 +1220,33 @@
   $("btnSettings").onclick = () => $("settingsBackdrop").classList.add("open");
   $("jsonFileInput").onchange = handleJsonImport;
 
-  function syncModalBodyLock() {
+  let hasModalHistory = false;
+
+  function syncModalState() {
     const hasOpen = document.querySelector(".modal-backdrop.open") !== null;
     document.documentElement.style.overscrollBehaviorY = hasOpen ? "none" : "";
     document.body.style.overscrollBehaviorY = hasOpen ? "none" : "";
     document.body.style.overflow = hasOpen ? "hidden" : "";
+
+    if (hasOpen && !hasModalHistory) {
+      history.pushState({ modalOpen: true }, "");
+      hasModalHistory = true;
+    } else if (!hasOpen && hasModalHistory) {
+      hasModalHistory = false;
+      history.back();
+    }
   }
 
+  window.addEventListener("popstate", () => {
+    const openModals = document.querySelectorAll(".modal-backdrop.open");
+    if (openModals.length > 0) {
+      hasModalHistory = false;
+      openModals.forEach(el => el.classList.remove("open"));
+    }
+  });
+
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-    new MutationObserver(syncModalBodyLock).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(syncModalState).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
     backdrop.onclick = e => { if (e.target === backdrop) closeModal(backdrop.id); };
 
     const modal = backdrop.querySelector(".modal");
