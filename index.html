@@ -11,8 +11,8 @@
   <title>도토리 문화생활</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
 
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
   <style>
@@ -385,7 +385,7 @@
   <div id="lockScreen" class="lock-screen">
     <div class="lock-card">
       <div class="lock-icon">
-        <img src="./icon-192.png" alt="도토리" onerror="this.remove(); this.parentElement.textContent='🌰';" />
+        <img src="./icon.png" alt="도토리" onerror="this.remove(); this.parentElement.textContent='🌰';" />
       </div>
       <h1 class="lock-title">도토리 문화생활</h1>
       <p class="lock-sub">암호를 입력해 기록을 불러오세요</p>
@@ -404,7 +404,7 @@
       <div class="header-top">
         <div class="brand">
           <span class="brand-badge">
-            <img src="./icon-192.png" alt="" onerror="this.remove(); this.parentElement.textContent='🌰';" />
+            <img src="./icon.png" alt="" onerror="this.remove(); this.parentElement.textContent='🌰';" />
           </span>
           <span>도토리 문화생활</span>
         </div>
@@ -576,7 +576,12 @@
   }
 
   function escapeHtml(str) {
-    return String(str || "").replace(/[&<>"']/g, m => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[m]));
+    return String(str || "")
+      .replace(/&/g, "\x26amp;")
+      .replace(/</g, "\x26lt;")
+      .replace(/>/g, "\x26gt;")
+      .replace(/"/g, "\x26quot;")
+      .replace(/'/g, "\x26#39;");
   }
 
   async function apiCall(payload) {
