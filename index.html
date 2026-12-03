@@ -434,7 +434,7 @@
         <div class="header-actions">
           <button id="btnSearchToggle" class="icon-btn" title="검색">🔍</button>
           <button id="btnStats" class="icon-btn" title="통계">📊</button>
-          <button id="btnSettings" class="icon-btn" title="설정">⚙️</button>
+          <button id="btnLogout" class="icon-btn" title="로그아웃">🔒</button>
         </div>
       </div>
 
@@ -553,23 +553,6 @@
     </div>
   </div>
 
-  <!-- 설정 모달 -->
-  <div id="settingsBackdrop" class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ 설정</div>
-        <button class="close-btn" onclick="closeModal('settingsBackdrop')">✕</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn-primary" onclick="refreshData()">🔄 구글 시트에서 다시 불러오기</button>
-        <button class="quick-btn" style="padding:13px" onclick="$('jsonFileInput').click()">📤 기존 Firebase 백업(.json) 가져오기</button>
-        <input id="jsonFileInput" type="file" accept=".json,application/json" style="display:none" />
-        <button class="quick-btn" style="padding:13px" onclick="exportCSV()">📥 전체 기록 CSV 백업 다운로드</button>
-        <button class="btn-danger" onclick="logout()">🔒 로그아웃 (암호 잠금)</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
 <script>
@@ -675,144 +658,14 @@
   }
 
   function logout() {
+    if (!confirm("로그아웃할까요?")) return;
     localStorage.removeItem("dotori_pw");
     localStorage.removeItem("dotori_items_cache");
     state.password = "";
     state.items = [];
-    closeModal("settingsBackdrop");
     $("pwInput").value = "";
     $("pwErr").textContent = "";
     $("lockScreen").style.display = "flex";
-  }
-
-  async function refreshData() {
-    closeModal("settingsBackdrop");
-    showToast("새로고침 중...");
-    try {
-      const data = await apiCall({ action: "list" });
-      if (data.ok) {
-        state.items = data.items || [];
-        saveCache();
-        renderAll();
-        showToast("최신 데이터로 업데이트했어요");
-      } else {
-        showToast("새로고침 실패: " + data.error);
-      }
-    } catch (e) {
-      showToast("네트워크 연결을 확인해 주세요");
-    }
-  }
-
-  // ===== Firebase JSON 백업 일괄 가져오기 =====
-  function convertLegacyItem(raw) {
-    const catMap = { "NOVEL": "소설", "WEBTOON": "만화", "DRAMA": "드라마", "MOVIE": "영화", "VARIETY": "예능" };
-    const category = catMap[raw.category] || "소설";
-    const tagStr = String(raw.tags || "");
-
-    let subCategory = "";
-    if (category === "소설") {
-      const subMap = { "LITERATURE": "문학", "NONFICTION": "비문학", "FANTASY_MARTIAL": "무협·판타지" };
-      subCategory = subMap[raw.novelSubcategory] || "문학";
-    } else if (category === "만화") {
-      if (tagStr.includes("WT:MANGA")) subCategory = "만화책";
-      else if (tagStr.includes("WT:ANIME")) subCategory = "애니";
-      else subCategory = "웹툰";
-    } else if (category === "드라마") {
-      subCategory = tagStr.includes("DR:FR") ? "외국" : "한국";
-    } else if (category === "영화") {
-      if (tagStr.includes("MV:FR")) subCategory = "외국";
-      else if (tagStr.includes("MV:ANIM")) subCategory = "애니";
-      else subCategory = "한국";
-    } else if (category === "예능") {
-      subCategory = tagStr.includes("VR:FR") ? "외국" : "한국";
-    }
-
-    const statusMap = { "DONE": "완료", "READING": "진행중", "DROPPED": "포기", "PLANNED": "예정" };
-    const status = statusMap[raw.status] || "예정";
-
-    let author = String(raw.authorOrDirector || "").replace(/,+$/, "").trim();
-    if (author === "ㅇ" || category !== "소설") author = "";
-
-    let unitType = "없음", progress = "", total = "", page = "";
-    if (raw.progressMode === "VOLUME_PAGES") {
-      unitType = "권+쪽";
-      progress = raw.currentUnit != null ? raw.currentUnit : "";
-      total = raw.totalUnits != null && raw.totalUnits > 0 ? raw.totalUnits : "";
-      page = raw.intraUnitProgress != null ? raw.intraUnitProgress : "";
-    } else if (raw.progressMode === "EPISODE") {
-      unitType = "화";
-      progress = raw.completedUnits != null ? raw.completedUnits : (raw.currentUnit != null ? raw.currentUnit : "");
-      total = raw.totalUnits != null && raw.totalUnits > 0 ? raw.totalUnits : "";
-    }
-
-    const extraTags = tagStr.split(",")
-      .map(t => t.trim())
-      .filter(t => t && !/^(WT|DR|MV|VR):/.test(t));
-    let memo = String(raw.memo || "").trim();
-    if (extraTags.length > 0) {
-      const tagNote = extraTags.join(", ");
-      memo = memo ? `${memo} (${tagNote})` : tagNote;
-    }
-
-    return {
-      id: String(raw.id || ("id_" + Date.now() + "_" + Math.floor(Math.random() * 10000))),
-      category,
-      subCategory,
-      title: String(raw.title || "").trim(),
-      author,
-      status,
-      rating: raw.rating != null ? Number(raw.rating) : 0,
-      unitType,
-      progress,
-      total,
-      page,
-      completedDate: String(raw.finishedAt || "").trim(),
-      tags: "",
-      memo,
-      updatedAt: raw.updatedAtClient ? new Date(raw.updatedAtClient).toISOString() : new Date().toISOString()
-    };
-  }
-
-  async function handleJsonImport(e) {
-    const file = e.target.files[0];
-    e.target.value = "";
-    if (!file) return;
-
-    try {
-      const text = await file.text();
-      const parsed = JSON.parse(text);
-      const rawItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
-      if (!rawItems.length) {
-        showToast("가져올 데이터가 없습니다");
-        return;
-      }
-
-      const existingIds = new Set(state.items.map(i => String(i.id)));
-      const converted = rawItems
-        .filter(r => !r.archived && r.title)
-        .map(convertLegacyItem)
-        .filter(item => !existingIds.has(item.id));
-
-      if (!converted.length) {
-        showToast("이미 모두 등록된 데이터입니다");
-        return;
-      }
-
-      if (!confirm(`새로운 기록 ${converted.length}개를 구글 시트로 한 번에 가져올까요?`)) return;
-
-      closeModal("settingsBackdrop");
-      showToast(`${converted.length}개 데이터 업로드 중...`);
-
-      const res = await apiCall({ action: "importBulk", items: converted });
-      if (res.ok) {
-        await refreshData();
-        showToast(`${res.count}개 기록을 모두 가져왔어요!`);
-      } else {
-        showToast("가져오기 실패: " + res.error);
-      }
-    } catch (err) {
-      showToast("JSON 파일을 읽을 수 없습니다");
-    }
   }
 
   // ===== 별점 SVG =====
@@ -1195,18 +1048,6 @@
     `;
   }
 
-  // ===== CSV 백업 =====
-  function exportCSV() {
-    const headers = ["id","category","subCategory","title","author","status","rating","unitType","progress","total","page","completedDate","memo","updatedAt"];
-    const rows = [headers.join(","), ...state.items.map(i => headers.map(h => `"${String(i[h] ?? "").replace(/"/g, '""')}"`).join(","))];
-    const blob = new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `도토리_문화생활_${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
-    showToast("CSV 파일이 다운로드되었습니다");
-  }
-
   function closeModal(id) { $(id).classList.remove("open"); }
 
   // ===== 이벤트 바인딩 =====
@@ -1226,8 +1067,7 @@
   $("fRating").oninput = e => updateRatingLabel(e.target.value);
   $("btnStats").onclick = openStats;
   $("statsYearSelect").onchange = e => renderStats(e.target.value);
-  $("btnSettings").onclick = () => $("settingsBackdrop").classList.add("open");
-  $("jsonFileInput").onchange = handleJsonImport;
+  $("btnLogout").onclick = logout;
 
   let hasModalHistory = false;
 
