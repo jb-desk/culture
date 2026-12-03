@@ -499,9 +499,16 @@
         <div id="fUnitInputs" style="margin-top:8px;"></div>
       </div>
 
-      <div class="field">
+     <div class="field">
         <span class="label">완료일</span>
-        <input id="fCompletedDate" type="date" class="input" />
+        <div style="position:relative;display:flex;align-items:center;">
+          <input id="fCompletedDate" type="text" class="input" placeholder="yyyy-MM-dd (예: 2026-12-03 또는 2021-06)" style="padding-right:44px;" />
+          <span style="position:absolute;right:12px;font-size:18px;pointer-events:none;">📅</span>
+          <input id="fDatePicker" type="date" aria-label="달력에서 선택"
+            style="position:absolute;right:4px;width:40px;height:40px;opacity:0;cursor:pointer;"
+            onclick="if(/^\d{4}-\d{2}-\d{2}$/.test($('fCompletedDate').value)) this.value=$('fCompletedDate').value;"
+            onchange="if(this.value) $('fCompletedDate').value=this.value;" />
+        </div>
         <div class="quick-date-row">
           <button type="button" class="quick-btn" onclick="setQuickDate(0)">오늘</button>
           <button type="button" class="quick-btn" onclick="setQuickDate(-1)">어제</button>
@@ -997,7 +1004,7 @@
     $("fAuthor").value = state.form.author;
     $("fRating").value = state.form.rating || 0;
     updateRatingLabel(state.form.rating || 0);
-    $("fCompletedDate").value = /^\d{4}-\d{2}-\d{2}$/.test(state.form.completedDate || "") ? state.form.completedDate : "";
+    $("fCompletedDate").value = state.form.completedDate || "";
     $("fMemo").value = state.form.memo || "";
 
     renderFormButtons();
@@ -1078,7 +1085,7 @@
     if (!title) { showToast("제목을 입력해 주세요"); return; }
     syncUnitInputsToState();
 
-    const dateVal = $("fCompletedDate").value;
+    const dateVal = $("fCompletedDate").value.trim();
     const now = new Date().toISOString();
     const id = state.form.id ? String(state.form.id) : ("id_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
 
@@ -1091,7 +1098,7 @@
       progress: state.form.progress === "" || state.form.progress == null ? "" : Number(state.form.progress),
       total: state.form.total === "" || state.form.total == null ? "" : Number(state.form.total),
       page: state.form.page === "" || state.form.page == null ? "" : Number(state.form.page),
-      completedDate: dateVal || (state.form.completedDate && !/^\d{4}-\d{2}-\d{2}$/.test(state.form.completedDate) ? state.form.completedDate : ""),
+      completedDate: dateVal,
       tags: "",
       memo: $("fMemo").value.trim(),
       updatedAt: now
