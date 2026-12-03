@@ -346,6 +346,93 @@
       width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
 
+    /* 커스텀 확인 팝업 */
+    .confirm-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(45, 30, 18, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 150;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overscroll-behavior: contain;
+    }
+    .confirm-backdrop.open { display: flex; }
+    .confirm-card {
+      width: 100%; max-width: 316px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px 20px 20px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(56, 39, 26, 0.18);
+      animation: popIn 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.93) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .confirm-icon {
+      width: 48px; height: 48px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .confirm-icon.danger {
+      background: var(--drop-bg);
+    }
+    .confirm-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      word-break: keep-all;
+    }
+    .confirm-msg {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      word-break: keep-all;
+    }
+    .confirm-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .confirm-cancel {
+      min-height: 46px;
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-cancel:active { transform: scale(0.98); }
+    .confirm-ok {
+      min-height: 46px;
+      padding: 12px;
+      border-radius: 13px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .confirm-ok.danger {
+      background: var(--drop-text);
+    }
+    .confirm-ok:active { transform: scale(0.98); }
+
     /* 폼 요소 */
     .field { margin-bottom: 15px; }
     .label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
@@ -586,6 +673,19 @@
     </div>
   </div>
 
+  <!-- 커스텀 확인 팝업 -->
+  <div id="confirmBackdrop" class="confirm-backdrop">
+    <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div id="confirmIcon" class="confirm-icon">🌰</div>
+      <div id="confirmTitle" class="confirm-title">확인</div>
+      <div id="confirmMsg" class="confirm-msg"></div>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" type="button" class="confirm-cancel">취소</button>
+        <button id="confirmOkBtn" type="button" class="confirm-ok">확인</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
@@ -625,6 +725,37 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.remove("show"), 2200);
   }
+
+  // ===== 커스텀 확인 팝업 =====
+  let confirmResolver = null;
+
+  function resolveConfirm(result) {
+    $("confirmBackdrop").classList.remove("open");
+    if (confirmResolver) {
+      const fn = confirmResolver;
+      confirmResolver = null;
+      fn(result);
+    }
+  }
+
+  function showConfirm({ icon = "🌰", title = "확인", message = "", confirmText = "확인", danger = false }) {
+    $("confirmIcon").textContent = icon;
+    $("confirmIcon").classList.toggle("danger", danger);
+    $("confirmTitle").textContent = title;
+    $("confirmMsg").textContent = message;
+    $("confirmOkBtn").textContent = confirmText;
+    $("confirmOkBtn").classList.toggle("danger", danger);
+    $("confirmBackdrop").classList.add("open");
+    return new Promise(resolve => {
+      confirmResolver = resolve;
+    });
+  }
+
+  $("confirmCancelBtn").onclick = () => resolveConfirm(false);
+  $("confirmOkBtn").onclick = () => resolveConfirm(true);
+  $("confirmBackdrop").onclick = e => {
+    if (e.target === $("confirmBackdrop")) resolveConfirm(false);
+  };
 
   function escapeHtml(str) {
     return String(str || "")
@@ -693,8 +824,16 @@
     }
   }
 
-  function logout() {
-    if (!confirm("로그아웃할까요?")) return;
+  async function logout() {
+    const ok = await showConfirm({
+      icon: "🔒",
+      title: "로그아웃할까요?",
+      message: "잠금 화면으로 돌아가며, 다음 접속 시 암호를 다시 입력해야 합니다.",
+      confirmText: "로그아웃",
+      danger: false
+    });
+    if (!ok) return;
+
     localStorage.removeItem("dotori_pw");
     localStorage.removeItem("dotori_items_cache");
     state.password = "";
@@ -1042,7 +1181,19 @@
   }
 
   async function deleteItem() {
-    if (!state.editingId || !confirm("이 기록을 정말 삭제할까요?")) return;
+    if (!state.editingId) return;
+    const target = state.items.find(i => String(i.id) === String(state.editingId));
+    const titleLabel = target?.title ? `「${target.title}」` : "이";
+
+    const ok = await showConfirm({
+      icon: "🗑️",
+      title: "기록을 삭제할까요?",
+      message: `${titleLabel} 기록은 삭제 후 복구할 수 없습니다.`,
+      confirmText: "삭제",
+      danger: true
+    });
+    if (!ok) return;
+
     const targetId = String(state.editingId);
     state.items = state.items.filter(i => String(i.id) !== targetId);
     saveCache();
@@ -1136,10 +1287,16 @@
   $("statsYearSelect").onchange = e => renderStats(e.target.value);
   $("btnLogout").onclick = logout;
 
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("confirmBackdrop").classList.contains("open")) {
+      resolveConfirm(false);
+    }
+  });
+
   let hasModalHistory = false;
 
   function syncModalState() {
-    const hasOpen = document.querySelector(".modal-backdrop.open") !== null;
+    const hasOpen = document.querySelector(".modal-backdrop.open, .confirm-backdrop.open") !== null;
     document.documentElement.style.overscrollBehaviorY = hasOpen ? "none" : "";
     document.body.style.overscrollBehaviorY = hasOpen ? "none" : "";
     document.body.style.overflow = hasOpen ? "hidden" : "";
@@ -1154,12 +1311,19 @@
   }
 
   window.addEventListener("popstate", () => {
+    if ($("confirmBackdrop").classList.contains("open")) {
+      hasModalHistory = false;
+      resolveConfirm(false);
+      return;
+    }
     const openModals = document.querySelectorAll(".modal-backdrop.open");
     if (openModals.length > 0) {
       hasModalHistory = false;
       openModals.forEach(el => el.classList.remove("open"));
     }
   });
+
+  new MutationObserver(syncModalState).observe($("confirmBackdrop"), { attributes: true, attributeFilter: ["class"] });
 
   document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
     new MutationObserver(syncModalState).observe(backdrop, { attributes: true, attributeFilter: ["class"] });
