@@ -185,7 +185,7 @@
       padding: 8px 12px; font-size: 13px;
     }
 
-    /* 목록 서브 툴바 (개수 + 통합 정렬 캡슐) */
+    /* 목록 서브 툴바 (개수 + 커스텀 정렬 캡슐) */
     .list-toolbar {
       display: flex;
       align-items: center;
@@ -200,6 +200,11 @@
       padding-left: 2px;
       flex-shrink: 0;
     }
+    .sort-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
     .sort-capsule {
       display: inline-flex;
       align-items: center;
@@ -207,7 +212,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       height: 34px;
-      padding: 0 4px 0 11px;
+      padding: 0 5px 0 11px;
       box-shadow: 0 1px 4px rgba(89, 54, 28, 0.04);
     }
     .sort-capsule-ic {
@@ -215,30 +220,113 @@
       height: 13px;
       color: var(--primary);
       flex-shrink: 0;
-      margin-right: 4px;
+      margin-right: 3px;
     }
-    .sort-select {
-      appearance: none;
-      -webkit-appearance: none;
+    .sort-trigger {
       border: none;
       background: transparent;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23826D5B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 8px center;
-      height: 32px;
-      padding: 0 23px 0 6px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 700;
-      outline: none;
       cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .sort-trigger:active {
+      background: var(--surface-soft);
+    }
+    .sort-trigger.open {
+      color: var(--primary);
+    }
+    .sort-chevron {
+      width: 12px;
+      height: 12px;
+      color: var(--text-sub);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .sort-trigger.open .sort-chevron {
+      transform: rotate(180deg);
+      color: var(--primary);
     }
     .sort-divider {
       width: 1px;
       height: 14px;
       background: var(--border);
+      margin: 0 1px;
       flex-shrink: 0;
+    }
+
+    /* 커스텀 정렬 플로팅 메뉴 */
+    .sort-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 152px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: 0 10px 28px rgba(56, 39, 26, 0.14);
+      z-index: 40;
+      display: none;
+      transform-origin: top right;
+      animation: menuPop 0.14s ease-out;
+    }
+    .sort-menu.open {
+      display: block;
+    }
+    @keyframes menuPop {
+      from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .sort-menu-caption {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 10px 6px;
+      letter-spacing: -0.2px;
+    }
+    .sort-option {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.1s;
+    }
+    .sort-option:active {
+      background: var(--surface-soft);
+    }
+    .sort-option.active {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+    .sort-check {
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+    }
+    .sort-option.active .sort-check {
+      opacity: 1;
     }
 
     /* 리스트 & 카드 */
@@ -522,7 +610,7 @@
     .bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-bottom: 5px; font-weight: 700; }
     .bar-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
     .bar-star { color: var(--star); font-weight: 800; }
-    .bar-star.empty { color: var(--text-sub); font-weight: 600; opacity: 0.7; }
+    .bar-star.no-rating { color: var(--text-sub); font-weight: 600; opacity: 0.7; }
     .bar-sep { color: var(--border); }
     .bar-cnt { color: var(--text); font-weight: 700; }
     .bar-track { height: 10px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
@@ -595,23 +683,27 @@
 
     <div class="list-toolbar">
       <span id="listCountLabel" class="list-count">0개 항목</span>
-      <div class="sort-capsule">
-        <svg class="sort-capsule-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/>
-        </svg>
-        <select id="sortSelect1" class="sort-select" aria-label="1차 정렬 기준">
-          <option value="updated">1차 최근수정</option>
-          <option value="completed">1차 완료일 ↓</option>
-          <option value="rating">1차 평점 ↓</option>
-          <option value="title">1차 제목순</option>
-        </select>
-        <span class="sort-divider"></span>
-        <select id="sortSelect2" class="sort-select" aria-label="2차 정렬 기준">
-          <option value="completed">2차 완료일 ↓</option>
-          <option value="updated">2차 최근수정</option>
-          <option value="rating">2차 평점 ↓</option>
-          <option value="title">2차 제목순</option>
-        </select>
+      <div id="sortWrap" class="sort-wrap">
+        <div class="sort-capsule">
+          <svg class="sort-capsule-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/>
+          </svg>
+          <button id="sortBtn1" type="button" class="sort-trigger" aria-haspopup="listbox" aria-expanded="false">
+            <span id="sortLabel1">최근수정</span>
+            <svg class="sort-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <span id="sortDivider" class="sort-divider" style="display:none"></span>
+          <button id="sortBtn2" type="button" class="sort-trigger" style="display:none" aria-haspopup="listbox" aria-expanded="false">
+            <span id="sortLabel2">완료일순</span>
+            <svg class="sort-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+        <div id="sortMenu1" class="sort-menu" role="listbox"></div>
+        <div id="sortMenu2" class="sort-menu" role="listbox"></div>
       </div>
     </div>
 
@@ -740,6 +832,20 @@
   const STATUSES = ["예정", "진행중", "완료", "포기"];
   const UNITS = ["없음", "권+쪽", "화"];
 
+  const SORT_OPTIONS_1 = [
+    { value: "updated", label: "최근수정" },
+    { value: "completed", label: "완료일순" },
+    { value: "rating", label: "평점순" },
+    { value: "title", label: "제목순" }
+  ];
+  const SORT_OPTIONS_2 = [
+    { value: "completed", label: "완료일순" },
+    { value: "updated", label: "최근수정" },
+    { value: "title", label: "제목순" }
+  ];
+
+  const savedSort2 = localStorage.getItem("dotori_sort2");
+
   let state = {
     password: "",
     items: [],
@@ -747,15 +853,13 @@
     subCategory: "전체",
     status: "전체",
     sort1: localStorage.getItem("dotori_sort1") || "updated",
-    sort2: localStorage.getItem("dotori_sort2") || "completed",
+    sort2: (savedSort2 && savedSort2 !== "rating") ? savedSort2 : "completed",
     search: "",
     editingId: null,
     form: {}
   };
 
   const $ = id => document.getElementById(id);
-  $("sortSelect1").value = state.sort1;
-  $("sortSelect2").value = state.sort2;
 
   function showToast(msg) {
     const t = $("toast");
@@ -764,6 +868,88 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.remove("show"), 2200);
   }
+
+  // ===== 커스텀 정렬 드롭다운 UI =====
+  function closeSortMenus() {
+    $("sortMenu1").classList.remove("open");
+    $("sortMenu2").classList.remove("open");
+    $("sortBtn1").classList.remove("open");
+    $("sortBtn2").classList.remove("open");
+    $("sortBtn1").setAttribute("aria-expanded", "false");
+    $("sortBtn2").setAttribute("aria-expanded", "false");
+  }
+
+  function renderSortUI() {
+    const opt1 = SORT_OPTIONS_1.find(o => o.value === state.sort1) || SORT_OPTIONS_1[0];
+    const opt2 = SORT_OPTIONS_2.find(o => o.value === state.sort2) || SORT_OPTIONS_2[0];
+
+    $("sortLabel1").textContent = opt1.label;
+    $("sortLabel2").textContent = opt2.label;
+
+    const showSecondary = state.sort1 === "rating";
+    $("sortDivider").style.display = showSecondary ? "block" : "none";
+    $("sortBtn2").style.display = showSecondary ? "inline-flex" : "none";
+
+    $("sortMenu1").innerHTML = SORT_OPTIONS_1.map(o => `
+      <button type="button" class="sort-option ${state.sort1 === o.value ? "active" : ""}" onclick="selectSort1('${o.value}')">
+        <span>${o.label}</span>
+        <span class="sort-check">✓</span>
+      </button>
+    `).join("");
+
+    $("sortMenu2").innerHTML = `<div class="sort-menu-caption">동점일 때 정렬</div>` + SORT_OPTIONS_2.map(o => `
+      <button type="button" class="sort-option ${state.sort2 === o.value ? "active" : ""}" onclick="selectSort2('${o.value}')">
+        <span>${o.label}</span>
+        <span class="sort-check">✓</span>
+      </button>
+    `).join("");
+  }
+
+  function selectSort1(val) {
+    state.sort1 = val;
+    localStorage.setItem("dotori_sort1", val);
+    closeSortMenus();
+    renderSortUI();
+    renderList();
+  }
+
+  function selectSort2(val) {
+    state.sort2 = val;
+    localStorage.setItem("dotori_sort2", val);
+    closeSortMenus();
+    renderSortUI();
+    renderList();
+  }
+
+  $("sortBtn1").onclick = e => {
+    e.stopPropagation();
+    const willOpen = !$("sortMenu1").classList.contains("open");
+    closeSortMenus();
+    if (willOpen) {
+      $("sortMenu1").classList.add("open");
+      $("sortBtn1").classList.add("open");
+      $("sortBtn1").setAttribute("aria-expanded", "true");
+    }
+  };
+
+  $("sortBtn2").onclick = e => {
+    e.stopPropagation();
+    const willOpen = !$("sortMenu2").classList.contains("open");
+    closeSortMenus();
+    if (willOpen) {
+      $("sortMenu2").classList.add("open");
+      $("sortBtn2").classList.add("open");
+      $("sortBtn2").setAttribute("aria-expanded", "true");
+    }
+  };
+
+  document.addEventListener("click", e => {
+    if (!$("sortWrap").contains(e.target)) {
+      closeSortMenus();
+    }
+  });
+
+  renderSortUI();
 
   // ===== 커스텀 확인 팝업 =====
   let confirmResolver = null;
@@ -980,8 +1166,10 @@
     filtered.sort((a, b) => {
       const primary = compareByCriterion(a, b, state.sort1);
       if (primary !== 0) return primary;
-      const secondary = compareByCriterion(a, b, state.sort2);
-      if (secondary !== 0) return secondary;
+      if (state.sort1 === "rating") {
+        const secondary = compareByCriterion(a, b, state.sort2);
+        if (secondary !== 0) return secondary;
+      }
       return (b.updatedAt || "").localeCompare(a.updatedAt || "");
     });
 
@@ -1252,6 +1440,7 @@
     const years = [...new Set(state.items.map(i => (i.completedDate || "").slice(0, 4)).filter(Boolean))].sort().reverse();
     $("statsYearSelect").innerHTML = `<option value="ALL">전체 기간</option>` + years.map(y => `<option value="${y}">${y}년</option>`).join("");
     renderStats("ALL");
+    $("statsBackdrop").querySelector(".modal").scrollTop = 0;
     $("statsBackdrop").classList.add("open");
   }
 
@@ -1277,7 +1466,7 @@
           <div class="bar-top">
             <span>${CATEGORIES[c].icon} ${c}</span>
             <span class="bar-meta">
-              <span class="bar-star ${catAvg ? "" : "empty"}">★ ${catAvg ?? "-"}</span>
+              <span class="bar-star ${catAvg ? "" : "no-rating"}">★ ${catAvg ?? "-"}</span>
               <span class="bar-sep">·</span>
               <span class="bar-cnt">${cnt}건</span>
             </span>
@@ -1309,30 +1498,6 @@
   $("searchInput").oninput = e => { state.search = e.target.value; renderList(); };
   $("searchClear").onclick = () => { state.search = ""; $("searchInput").value = ""; renderList(); };
 
-  $("sortSelect1").onchange = e => {
-    const next1 = e.target.value;
-    if (next1 === state.sort2) {
-      state.sort2 = state.sort1;
-      $("sortSelect2").value = state.sort2;
-    }
-    state.sort1 = next1;
-    localStorage.setItem("dotori_sort1", state.sort1);
-    localStorage.setItem("dotori_sort2", state.sort2);
-    renderList();
-  };
-
-  $("sortSelect2").onchange = e => {
-    const next2 = e.target.value;
-    if (next2 === state.sort1) {
-      state.sort1 = state.sort2;
-      $("sortSelect1").value = state.sort1;
-    }
-    state.sort2 = next2;
-    localStorage.setItem("dotori_sort1", state.sort1);
-    localStorage.setItem("dotori_sort2", state.sort2);
-    renderList();
-  };
-
   $("btnAdd").onclick = () => openEditModal(null);
   $("btnSave").onclick = saveForm;
   $("btnDelete").onclick = deleteItem;
@@ -1342,8 +1507,11 @@
   $("btnLogout").onclick = logout;
 
   window.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("confirmBackdrop").classList.contains("open")) {
-      resolveConfirm(false);
+    if (e.key === "Escape") {
+      closeSortMenus();
+      if ($("confirmBackdrop").classList.contains("open")) {
+        resolveConfirm(false);
+      }
     }
   });
 
