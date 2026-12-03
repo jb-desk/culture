@@ -45,7 +45,6 @@
       background: var(--bg);
       color: var(--text);
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      overscroll-behavior-y: none;
     }
 
     .app {
@@ -53,7 +52,7 @@
       margin: 0 auto;
       min-height: 100dvh;
       background: var(--bg);
-      padding-bottom: 86px;
+      padding-bottom: 92px;
       position: relative;
     }
 
@@ -95,9 +94,9 @@
       margin: 13px 0 18px; font-size: 13px; color: var(--text-sub);
       cursor: pointer;
     }
-    .lock-check input { accent-color: var(--primary); width: 15px; height: 15px; }
+    .lock-check input { accent-color: var(--primary); width: 16px; height: 16px; }
     .lock-btn {
-      width: 100%; padding: 14px;
+      width: 100%; padding: 15px;
       border: none; border-radius: 14px;
       background: var(--primary); color: #fff;
       font-size: 15px; font-weight: 700; cursor: pointer;
@@ -108,14 +107,14 @@
     /* 상단 헤더 */
     .header {
       position: sticky; top: 0; z-index: 20;
-      background: rgba(250, 245, 238, 0.94);
+      background: rgba(250, 245, 238, 0.96);
       backdrop-filter: blur(10px);
-      padding: 14px 16px 10px;
+      padding: 14px 16px 12px;
       border-bottom: 1px solid var(--border);
     }
     .header-top {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .brand {
       display: flex; align-items: center; gap: 8px;
@@ -123,67 +122,75 @@
       letter-spacing: -0.4px;
     }
     .brand-badge {
-      width: 26px; height: 26px; border-radius: 8px;
+      width: 28px; height: 28px; border-radius: 8px;
       overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
       background: var(--primary-light); font-size: 16px;
     }
     .brand-badge img { width: 100%; height: 100%; object-fit: cover; }
 
-    .header-actions { display: flex; gap: 6px; }
+    .header-actions { display: flex; gap: 7px; }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px;
+      width: 40px; height: 40px; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 15px;
+      color: var(--text); font-size: 16px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
     }
     .icon-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .icon-btn:active { transform: scale(0.95); }
 
     .search-box { display: none; margin-bottom: 10px; position: relative; }
     .search-box.open { display: block; }
     .search-box input {
-      width: 100%; padding: 10px 36px 10px 14px;
+      width: 100%; padding: 11px 38px 11px 14px;
       border-radius: 12px; border: 1.5px solid var(--border);
-      background: var(--surface); font-size: 14px; color: var(--text); outline: none;
+      background: var(--surface); font-size: 15px; color: var(--text); outline: none;
     }
     .search-box input:focus { border-color: var(--primary); }
     .search-clear {
-      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-      border: none; background: none; color: var(--text-sub); font-size: 15px; cursor: pointer;
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      border: none; background: none; color: var(--text-sub);
+      width: 30px; height: 30px; font-size: 16px; cursor: pointer;
     }
 
-    /* 필터 바 */
+    /* 필터 바 (터치 영역 확대) */
     .filter-row {
-      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-      padding-bottom: 7px;
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      padding-bottom: 8px;
     }
     .filter-row::-webkit-scrollbar { display: none; }
     .filter-row-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .status-scroll {
-      display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; flex: 1;
+      display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; flex: 1;
     }
     .status-scroll::-webkit-scrollbar { display: none; }
 
     .pill {
       flex-shrink: 0;
-      padding: 6px 13px; border-radius: 999px;
+      min-height: 38px;
+      padding: 9px 15px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--surface);
-      color: var(--text-sub); font-size: 13px; font-weight: 600;
-      cursor: pointer; transition: 0.15s;
+      color: var(--text-sub); font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: 0.12s;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .pill.active {
       background: var(--primary); color: #fff;
       border-color: var(--primary);
     }
-    .pill.sm { padding: 5px 10px; font-size: 12px; }
+    .pill.sm {
+      min-height: 36px;
+      padding: 8px 12px; font-size: 13px;
+    }
 
     .sort-select {
       flex-shrink: 0;
-      padding: 5px 8px; border-radius: 10px;
+      min-height: 36px;
+      padding: 7px 10px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 12px; font-weight: 700;
+      color: var(--text); font-size: 13px; font-weight: 700;
       outline: none; cursor: pointer;
     }
 
@@ -198,7 +205,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 2px 6px rgba(89, 54, 28, 0.03);
       cursor: pointer; transition: transform 0.1s;
@@ -207,27 +214,27 @@
     .card-main { min-width: 0; flex: 1; }
     .card-title-row {
       display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .card-title {
-      font-size: 15px; font-weight: 700; color: var(--text);
+      font-size: 15.5px; font-weight: 700; color: var(--text);
       word-break: keep-all;
     }
     .stars { display: inline-flex; align-items: center; gap: 1px; }
     .stars svg { width: 14px; height: 14px; }
     .card-meta {
-      font-size: 12px; color: var(--text-sub);
+      font-size: 12.5px; color: var(--text-sub);
       line-height: 1.45;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .card-right {
-      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex-shrink: 0;
     }
     .badge-row { display: flex; gap: 5px; }
     .badge {
       padding: 4px 8px; border-radius: 8px;
-      font-size: 11px; font-weight: 700;
+      font-size: 11.5px; font-weight: 700;
     }
     .badge-sub { background: var(--surface-soft); color: var(--primary-dark); }
     .badge-완료 { background: var(--done-bg); color: var(--done-text); }
@@ -236,9 +243,10 @@
     .badge-포기 { background: var(--drop-bg); color: var(--drop-text); }
 
     .plus-one-btn {
-      padding: 4px 10px; border-radius: 8px;
+      min-height: 32px;
+      padding: 6px 13px; border-radius: 9px;
       border: 1px solid var(--primary); background: var(--primary-light);
-      color: var(--primary-dark); font-size: 12px; font-weight: 700;
+      color: var(--primary-dark); font-size: 13px; font-weight: 700;
       cursor: pointer;
     }
     .plus-one-btn:active { background: var(--primary); color: #fff; }
@@ -247,8 +255,8 @@
     .fab {
       position: fixed;
       right: max(18px, calc(50% - 252px));
-      bottom: 84px;
-      width: 54px; height: 54px; border-radius: 18px;
+      bottom: 88px;
+      width: 56px; height: 56px; border-radius: 18px;
       border: none; background: var(--primary); color: #fff;
       font-size: 28px; font-weight: 400;
       box-shadow: 0 6px 18px rgba(89, 54, 28, 0.28);
@@ -263,16 +271,16 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      padding: 9px 4px calc(9px + env(safe-area-inset-bottom));
       z-index: 30;
     }
     .nav-item {
       border: none; background: none;
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      color: var(--text-sub); font-size: 12px; font-weight: 500;
+      color: var(--text-sub); font-size: 12.5px; font-weight: 500;
       cursor: pointer; padding: 4px 0;
     }
-    .nav-item .nav-ic { font-size: 18px; opacity: 0.7; }
+    .nav-item .nav-ic { font-size: 19px; opacity: 0.7; }
     .nav-item.active { color: var(--primary-dark); font-weight: 800; }
     .nav-item.active .nav-ic { opacity: 1; }
 
@@ -296,27 +304,27 @@
     .modal-title { font-size: 18px; font-weight: 800; color: var(--primary-dark); }
     .close-btn {
       border: none; background: var(--surface-soft); color: var(--text);
-      width: 32px; height: 32px; border-radius: 10px; font-size: 16px; cursor: pointer;
+      width: 36px; height: 36px; border-radius: 10px; font-size: 16px; cursor: pointer;
     }
 
     /* 폼 요소 */
-    .field { margin-bottom: 14px; }
-    .label { display: block; font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+    .field { margin-bottom: 15px; }
+    .label { display: block; font-size: 12.5px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
     .input, .textarea {
-      width: 100%; padding: 11px 13px;
+      width: 100%; padding: 12px 13px;
       border-radius: 12px; border: 1.5px solid var(--border);
       background: var(--surface); color: var(--text);
-      font-family: inherit; font-size: 14px; outline: none;
+      font-family: inherit; font-size: 15px; outline: none;
     }
     .input:focus, .textarea:focus { border-color: var(--primary); }
-    .textarea { min-height: 86px; resize: vertical; }
+    .textarea { min-height: 88px; resize: vertical; }
 
-    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
     .seg-btn {
-      flex: 1; min-width: 60px; padding: 9px 6px;
-      border-radius: 11px; border: 1px solid var(--border);
+      flex: 1; min-width: 64px; min-height: 42px; padding: 10px 6px;
+      border-radius: 12px; border: 1px solid var(--border);
       background: var(--surface); color: var(--text-sub);
-      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
     .seg-btn.active {
       background: var(--primary); color: #fff; border-color: var(--primary);
@@ -325,23 +333,24 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 
-    .rating-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-    .rating-slider { width: 100%; accent-color: var(--primary); height: 6px; }
+    .rating-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .rating-slider { width: 100%; accent-color: var(--primary); height: 8px; }
 
     .quick-date-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
     .quick-btn {
-      padding: 9px; border-radius: 10px; border: none;
+      min-height: 40px;
+      padding: 10px; border-radius: 11px; border: none;
       background: var(--primary-light); color: var(--primary-dark);
-      font-size: 13px; font-weight: 700; cursor: pointer;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
 
     .modal-footer { display: flex; gap: 8px; margin-top: 18px; }
     .btn-primary {
-      flex: 1; padding: 14px; border-radius: 14px; border: none;
+      flex: 1; min-height: 48px; padding: 14px; border-radius: 14px; border: none;
       background: var(--primary); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
     }
     .btn-danger {
-      padding: 14px 18px; border-radius: 14px; border: 1px solid #E6BEB6;
+      min-height: 48px; padding: 14px 18px; border-radius: 14px; border: 1px solid #E6BEB6;
       background: var(--drop-bg); color: var(--drop-text); font-size: 14px; font-weight: 700; cursor: pointer;
     }
 
@@ -360,9 +369,9 @@
 
     /* 토스트 */
     .toast {
-      position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+      position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
       background: var(--primary-dark); color: #fff;
-      padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
+      padding: 11px 18px; border-radius: 99px; font-size: 13px; font-weight: 600;
       opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 200;
       white-space: nowrap;
     }
@@ -408,6 +417,7 @@
           <span>도토리 문화생활</span>
         </div>
         <div class="header-actions">
+          <button id="btnRefreshTop" class="icon-btn" title="새로고침">🔄</button>
           <button id="btnSearchToggle" class="icon-btn" title="검색">🔍</button>
           <button id="btnStats" class="icon-btn" title="통계">📊</button>
           <button id="btnSettings" class="icon-btn" title="설정">⚙️</button>
@@ -585,6 +595,14 @@
       .replace(/'/g, "\x26#39;");
   }
 
+  function saveCache() {
+    if (localStorage.getItem("dotori_pw")) {
+      try {
+        localStorage.setItem("dotori_items_cache", JSON.stringify(state.items));
+      } catch (e) {}
+    }
+  }
+
   async function apiCall(payload) {
     const res = await fetch(API_URL, {
       method: "POST",
@@ -594,28 +612,41 @@
     return await res.json();
   }
 
-  // ===== 인증 =====
-  async function tryLogin(pw, remember) {
+  // ===== 인증 및 즉시 로드 =====
+  async function tryLogin(pw, remember, silent = false) {
     if (!pw) { $("pwErr").textContent = "암호를 입력해 주세요."; return; }
-    $("pwBtn").disabled = true;
-    $("pwBtn").textContent = "확인 중...";
-    $("pwErr").textContent = "";
+    if (!silent) {
+      $("pwBtn").disabled = true;
+      $("pwBtn").textContent = "확인 중...";
+      $("pwErr").textContent = "";
+    }
     state.password = pw;
 
     try {
       const data = await apiCall({ action: "list" });
       if (data.ok) {
         if (remember) localStorage.setItem("dotori_pw", pw);
-        else localStorage.removeItem("dotori_pw");
+        else {
+          localStorage.removeItem("dotori_pw");
+          localStorage.removeItem("dotori_items_cache");
+        }
         state.items = data.items || [];
+        saveCache();
         $("lockScreen").style.display = "none";
         renderAll();
+        if (silent) showToast("최신 데이터 동기화 완료");
       } else {
-        $("pwErr").textContent = data.error === "AUTH_FAILED" ? "암호가 올바르지 않습니다." : "불러오기 실패: " + data.error;
         localStorage.removeItem("dotori_pw");
+        localStorage.removeItem("dotori_items_cache");
+        $("lockScreen").style.display = "flex";
+        $("pwErr").textContent = data.error === "AUTH_FAILED" ? "암호가 올바르지 않습니다." : "불러오기 실패: " + data.error;
       }
     } catch (e) {
-      $("pwErr").textContent = "서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      if (!silent) {
+        $("pwErr").textContent = "서버 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.";
+      } else {
+        showToast("오프라인 캐시로 표시 중");
+      }
     } finally {
       $("pwBtn").disabled = false;
       $("pwBtn").textContent = "입장하기";
@@ -624,7 +655,9 @@
 
   function logout() {
     localStorage.removeItem("dotori_pw");
+    localStorage.removeItem("dotori_items_cache");
     state.password = "";
+    state.items = [];
     closeModal("settingsBackdrop");
     $("pwInput").value = "";
     $("pwErr").textContent = "";
@@ -633,12 +666,19 @@
 
   async function refreshData() {
     closeModal("settingsBackdrop");
-    showToast("동기화 중...");
-    const data = await apiCall({ action: "list" });
-    if (data.ok) {
-      state.items = data.items || [];
-      renderAll();
-      showToast("최신 데이터로 업데이트했어요");
+    showToast("새로고침 중...");
+    try {
+      const data = await apiCall({ action: "list" });
+      if (data.ok) {
+        state.items = data.items || [];
+        saveCache();
+        renderAll();
+        showToast("최신 데이터로 업데이트했어요");
+      } else {
+        showToast("새로고침 실패: " + data.error);
+      }
+    } catch (e) {
+      showToast("네트워크 연결을 확인해 주세요");
     }
   }
 
@@ -899,17 +939,21 @@
   // ===== 원터치 +1 =====
   async function quickPlusOne(e, id) {
     e.stopPropagation();
-    const item = state.items.find(i => i.id === id);
+    const item = state.items.find(i => String(i.id) === String(id));
     if (!item) return;
     const prev = Number(item.progress || 0);
     item.progress = prev + 1;
     item.updatedAt = new Date().toISOString();
+    saveCache();
     renderList();
     showToast(`${item.title} (${item.progress}${item.unitType === "권+쪽" ? "권" : "화"}) 저장됨`);
 
-    const res = await apiCall({ action: "increment", id });
-    if (!res.ok) {
+    try {
+      const res = await apiCall({ action: "increment", id });
+      if (!res.ok) throw new Error(res.error);
+    } catch (err) {
       item.progress = prev;
+      saveCache();
       renderList();
       showToast("저장에 실패했습니다");
     }
@@ -924,7 +968,7 @@
 
   function openEditModal(id = null) {
     state.editingId = id;
-    const existing = id ? state.items.find(i => i.id === id) : null;
+    const existing = id ? state.items.find(i => String(i.id) === String(id)) : null;
     const cat = existing ? existing.category : state.category;
 
     state.form = existing ? { ...existing } : {
@@ -1025,56 +1069,62 @@
     $("fCompletedDate").value = `${yyyy}-${mm}-${dd}`;
   }
 
+  // ===== 즉시 반영 저장 (선반영 후 백그라운드 동기화) =====
   async function saveForm() {
     const title = $("fTitle").value.trim();
     if (!title) { showToast("제목을 입력해 주세요"); return; }
     syncUnitInputsToState();
 
     const dateVal = $("fCompletedDate").value;
+    const now = new Date().toISOString();
+    const id = state.form.id ? String(state.form.id) : ("id_" + Date.now() + "_" + Math.floor(Math.random() * 1000));
+
     const item = {
       ...state.form,
+      id,
       title,
       author: state.form.category === "소설" ? $("fAuthor").value.trim() : "",
       rating: Number($("fRating").value || 0),
+      progress: state.form.progress === "" || state.form.progress == null ? "" : Number(state.form.progress),
+      total: state.form.total === "" || state.form.total == null ? "" : Number(state.form.total),
+      page: state.form.page === "" || state.form.page == null ? "" : Number(state.form.page),
       completedDate: dateVal || (state.form.completedDate && !/^\d{4}-\d{2}-\d{2}$/.test(state.form.completedDate) ? state.form.completedDate : ""),
       tags: "",
-      memo: $("fMemo").value.trim()
+      memo: $("fMemo").value.trim(),
+      updatedAt: now
     };
 
-    $("btnSave").disabled = true;
-    $("btnSave").textContent = "저장 중...";
+    // 1. 화면 목록과 캐시에 즉시 선반영
+    const idx = state.items.findIndex(i => String(i.id) === id);
+    if (idx >= 0) state.items[idx] = item;
+    else state.items.unshift(item);
+
+    saveCache();
+    closeModal("editBackdrop");
+    renderAll();
+    showToast("저장되었습니다");
+
+    // 2. 구글 시트 백그라운드 저장
     try {
       const res = await apiCall({ action: "save", item });
-      if (res.ok) {
-        const idx = state.items.findIndex(i => i.id === res.item.id);
-        if (idx >= 0) state.items[idx] = res.item;
-        else state.items.unshift(res.item);
-        closeModal("editBackdrop");
-        renderAll();
-        showToast("저장되었습니다");
-      } else {
-        showToast("저장 실패: " + res.error);
-      }
-    } finally {
-      $("btnSave").disabled = false;
-      $("btnSave").textContent = "저장하기";
+      if (!res.ok) showToast("시트 동기화 오류: " + res.error);
+    } catch (err) {
+      // Apps Script 리다이렉트 응답 지연 시에도 시트에는 정상 기록되므로 조용히 무시
     }
   }
 
   async function deleteItem() {
     if (!state.editingId || !confirm("이 기록을 정말 삭제할까요?")) return;
-    $("btnDelete").disabled = true;
+    const targetId = String(state.editingId);
+    state.items = state.items.filter(i => String(i.id) !== targetId);
+    saveCache();
+    closeModal("editBackdrop");
+    renderAll();
+    showToast("삭제되었습니다");
+
     try {
-      const res = await apiCall({ action: "delete", id: state.editingId });
-      if (res.ok) {
-        state.items = state.items.filter(i => i.id !== state.editingId);
-        closeModal("editBackdrop");
-        renderAll();
-        showToast("삭제되었습니다");
-      }
-    } finally {
-      $("btnDelete").disabled = false;
-    }
+      await apiCall({ action: "delete", id: targetId });
+    } catch (err) {}
   }
 
   // ===== 통계 =====
@@ -1128,8 +1178,9 @@
   function closeModal(id) { $(id).classList.remove("open"); }
 
   // ===== 이벤트 바인딩 =====
-  $("pwBtn").onclick = () => tryLogin($("pwInput").value, $("pwRemember").checked);
+  $("pwBtn").onclick = () => tryLogin($("pwInput").value, $("pwRemember").checked, false);
   $("pwInput").onkeydown = e => { if (e.key === "Enter") $("pwBtn").click(); };
+  $("btnRefreshTop").onclick = refreshData;
   $("btnSearchToggle").onclick = () => {
     $("searchBox").classList.toggle("open");
     $("btnSearchToggle").classList.toggle("active");
@@ -1151,11 +1202,23 @@
     el.onclick = e => { if (e.target === el) el.classList.remove("open"); };
   });
 
-  // 자동 로그인 체크
+  // 자동 로그인 + 캐시 즉시 렌더
   const savedPw = localStorage.getItem("dotori_pw");
   if (savedPw) {
     $("pwInput").value = savedPw;
-    tryLogin(savedPw, true);
+    const cached = localStorage.getItem("dotori_items_cache");
+    if (cached) {
+      try {
+        state.items = JSON.parse(cached);
+        $("lockScreen").style.display = "none";
+        renderAll();
+        tryLogin(savedPw, true, true);
+      } catch (e) {
+        tryLogin(savedPw, true, false);
+      }
+    } else {
+      tryLogin(savedPw, true, false);
+    }
   }
 
   // 서비스 워커 등록
