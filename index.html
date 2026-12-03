@@ -185,31 +185,48 @@
       padding: 8px 12px; font-size: 13px;
     }
 
-    /* 정렬 바 (1차 · 2차 기준) */
-    .sort-bar {
+    /* 목록 서브 툴바 (개수 + 통합 정렬 캡슐) */
+    .list-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px 0;
+      padding: 10px 14px 2px;
     }
-    .sort-bar-label {
-      font-size: 12px;
+    .list-count {
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-sub);
+      padding-left: 2px;
       flex-shrink: 0;
     }
-    .sort-controls {
-      display: flex;
+    .sort-capsule {
+      display: inline-flex;
       align-items: center;
-      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 34px;
+      padding: 0 4px 0 11px;
+      box-shadow: 0 1px 4px rgba(89, 54, 28, 0.04);
+    }
+    .sort-capsule-ic {
+      width: 13px;
+      height: 13px;
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-right: 4px;
     }
     .sort-select {
-      min-height: 32px;
-      padding: 5px 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      appearance: none;
+      -webkit-appearance: none;
+      border: none;
+      background: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23826D5B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      height: 32px;
+      padding: 0 23px 0 6px;
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
@@ -217,12 +234,15 @@
       outline: none;
       cursor: pointer;
     }
-    .sort-select:focus {
-      border-color: var(--primary);
+    .sort-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      flex-shrink: 0;
     }
 
     /* 리스트 & 카드 */
-    .list { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .list { padding: 8px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
     .empty {
       text-align: center; padding: 64px 20px;
       color: var(--text-sub); font-size: 14px; line-height: 1.6;
@@ -444,6 +464,16 @@
     }
     .input:focus, .textarea:focus { border-color: var(--primary); }
     .textarea { min-height: 88px; resize: vertical; }
+    select.input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 36px;
+      font-weight: 700;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23826D5B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      cursor: pointer;
+    }
 
     .btn-group { display: flex; flex-wrap: wrap; gap: 7px; }
     .seg-btn {
@@ -488,8 +518,13 @@
     }
     .stat-val { font-size: 20px; font-weight: 800; color: var(--primary-dark); }
     .stat-lbl { font-size: 11px; color: var(--text-sub); margin-top: 3px; }
-    .bar-item { margin-bottom: 10px; }
-    .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-weight: 600; }
+    .bar-item { margin-bottom: 12px; }
+    .bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; margin-bottom: 5px; font-weight: 700; }
+    .bar-meta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+    .bar-star { color: var(--star); font-weight: 800; }
+    .bar-star.empty { color: var(--text-sub); font-weight: 600; opacity: 0.7; }
+    .bar-sep { color: var(--border); }
+    .bar-cnt { color: var(--text); font-weight: 700; }
     .bar-track { height: 10px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
 
@@ -558,20 +593,24 @@
       <div id="statusRow" class="status-scroll"></div>
     </header>
 
-    <div class="sort-bar">
-      <span class="sort-bar-label">정렬 기준</span>
-      <div class="sort-controls">
+    <div class="list-toolbar">
+      <span id="listCountLabel" class="list-count">0개 항목</span>
+      <div class="sort-capsule">
+        <svg class="sort-capsule-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 15l5 5 5-5"/><path d="M7 9l5-5 5 5"/>
+        </svg>
         <select id="sortSelect1" class="sort-select" aria-label="1차 정렬 기준">
-          <option value="updated">1차 · 최근수정</option>
-          <option value="completed">1차 · 완료일 ↓</option>
-          <option value="rating">1차 · 평점 ↓</option>
-          <option value="title">1차 · 제목 A→Z</option>
+          <option value="updated">1차 최근수정</option>
+          <option value="completed">1차 완료일 ↓</option>
+          <option value="rating">1차 평점 ↓</option>
+          <option value="title">1차 제목순</option>
         </select>
+        <span class="sort-divider"></span>
         <select id="sortSelect2" class="sort-select" aria-label="2차 정렬 기준">
-          <option value="completed">2차 · 완료일 ↓</option>
-          <option value="updated">2차 · 최근수정</option>
-          <option value="rating">2차 · 평점 ↓</option>
-          <option value="title">2차 · 제목 A→Z</option>
+          <option value="completed">2차 완료일 ↓</option>
+          <option value="updated">2차 최근수정</option>
+          <option value="rating">2차 평점 ↓</option>
+          <option value="title">2차 제목순</option>
         </select>
       </div>
     </div>
@@ -936,6 +975,8 @@
       return true;
     });
 
+    $("listCountLabel").textContent = `${filtered.length}개 항목`;
+
     filtered.sort((a, b) => {
       const primary = compareByCriterion(a, b, state.sort1);
       if (primary !== 0) return primary;
@@ -1218,16 +1259,29 @@
     const target = state.items.filter(i => year === "ALL" || (i.completedDate || "").startsWith(year));
     const done = target.filter(i => i.status === "완료");
     const prog = state.items.filter(i => i.status === "진행중");
-    const rated = done.filter(i => i.rating > 0);
+    const rated = done.filter(i => Number(i.rating) > 0);
     const avg = rated.length ? (rated.reduce((s, i) => s + Number(i.rating), 0) / rated.length).toFixed(2) : "0.0";
 
     const maxCount = Math.max(1, ...Object.keys(CATEGORIES).map(c => done.filter(i => i.category === c).length));
     const bars = Object.keys(CATEGORIES).map(c => {
-      const cnt = done.filter(i => i.category === c).length;
+      const catDone = done.filter(i => i.category === c);
+      const cnt = catDone.length;
       const pct = Math.round((cnt / maxCount) * 100);
+      const catRated = catDone.filter(i => Number(i.rating) > 0);
+      const catAvg = catRated.length
+        ? (catRated.reduce((s, i) => s + Number(i.rating), 0) / catRated.length).toFixed(2)
+        : null;
+
       return `
         <div class="bar-item">
-          <div class="bar-top"><span>${CATEGORIES[c].icon} ${c}</span><span>${cnt}건</span></div>
+          <div class="bar-top">
+            <span>${CATEGORIES[c].icon} ${c}</span>
+            <span class="bar-meta">
+              <span class="bar-star ${catAvg ? "" : "empty"}">★ ${catAvg ?? "-"}</span>
+              <span class="bar-sep">·</span>
+              <span class="bar-cnt">${cnt}건</span>
+            </span>
+          </div>
           <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
         </div>`;
     }).join("");
