@@ -1,6 +1,6 @@
 {
-  "name": "도토리 문화생활",
-  "short_name": "도토리CULTURE",
+  "name": "토리의 문화생활",
+  "short_name": "토리의 문화생활",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
