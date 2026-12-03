@@ -287,7 +287,7 @@
     .nav-item.active { color: var(--primary-dark); font-weight: 800; }
     .nav-item.active .nav-ic { opacity: 1; }
 
-/* 모달 공통 */
+    /* 모달 공통 */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(45, 30, 18, 0.45);
       z-index: 100; display: none; align-items: flex-end; justify-content: center;
@@ -432,7 +432,6 @@
           <span>도토리 문화생활</span>
         </div>
         <div class="header-actions">
-          <button id="btnRefreshTop" class="icon-btn" title="새로고침">🔄</button>
           <button id="btnSearchToggle" class="icon-btn" title="검색">🔍</button>
           <button id="btnStats" class="icon-btn" title="통계">📊</button>
           <button id="btnSettings" class="icon-btn" title="설정">⚙️</button>
@@ -511,7 +510,7 @@
         <div id="fUnitInputs" style="margin-top:8px;"></div>
       </div>
 
-     <div class="field">
+      <div class="field">
         <span class="label">완료일</span>
         <div style="position:relative;display:flex;align-items:center;">
           <input id="fCompletedDate" type="text" class="input" placeholder="yyyy-MM-dd (예: 2026-12-03 또는 2021-06)" style="padding-right:44px;" />
@@ -869,7 +868,13 @@
     const catItems = state.items.filter(i => i.category === state.category && (state.subCategory === "전체" || i.subCategory === state.subCategory));
     const statusList = ["전체", ...STATUSES];
     $("statusRow").innerHTML = statusList.map(st => {
-      const label = st === "전체" ? `전체 ${catItems.length}` : st;
+      let label = st;
+      if (st === "전체") {
+        label = `전체 ${catItems.length}`;
+      } else if (state.status === st) {
+        const count = catItems.filter(i => i.status === st).length;
+        label = `${st} ${count}`;
+      }
       return `<button class="pill sm ${state.status === st ? "active" : ""}" onclick="selectStatus('${st}')">${label}</button>`;
     }).join("");
   }
@@ -956,7 +961,12 @@
     renderAll();
   }
   function selectSubCat(sub) { state.subCategory = sub; renderFilters(); renderList(); }
-  function selectStatus(st) { state.status = st; renderFilters(); renderList(); }
+  function selectStatus(st) {
+    state.status = st;
+    renderFilters();
+    renderList();
+    document.querySelector("#statusRow .pill.active")?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+  }
 
   // ===== 원터치 +1 =====
   async function quickPlusOne(e, id) {
@@ -1202,7 +1212,6 @@
   // ===== 이벤트 바인딩 =====
   $("pwBtn").onclick = () => tryLogin($("pwInput").value, $("pwRemember").checked, false);
   $("pwInput").onkeydown = e => { if (e.key === "Enter") $("pwBtn").click(); };
-  $("btnRefreshTop").onclick = refreshData;
   $("btnSearchToggle").onclick = () => {
     $("searchBox").classList.toggle("open");
     $("btnSearchToggle").classList.toggle("active");
