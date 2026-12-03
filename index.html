@@ -156,17 +156,14 @@
       width: 30px; height: 30px; font-size: 16px; cursor: pointer;
     }
 
-    /* 필터 바 (터치 영역 확대) */
+    /* 필터 바 */
     .filter-row {
       display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
       padding-bottom: 8px;
     }
     .filter-row::-webkit-scrollbar { display: none; }
-    .filter-row-bottom {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
     .status-scroll {
-      display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; flex: 1;
+      display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none;
     }
     .status-scroll::-webkit-scrollbar { display: none; }
 
@@ -188,17 +185,44 @@
       padding: 8px 12px; font-size: 13px;
     }
 
-    .sort-select {
+    /* 정렬 바 (1차 · 2차 기준) */
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px 0;
+    }
+    .sort-bar-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
       flex-shrink: 0;
-      min-height: 36px;
-      padding: 7px 10px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 13px; font-weight: 700;
-      outline: none; cursor: pointer;
+    }
+    .sort-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sort-select {
+      min-height: 32px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus {
+      border-color: var(--primary);
     }
 
     /* 리스트 & 카드 */
-    .list { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .list { padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
     .empty {
       text-align: center; padding: 64px 20px;
       color: var(--text-sub); font-size: 14px; line-height: 1.6;
@@ -444,17 +468,26 @@
       </div>
 
       <div id="subCatRow" class="filter-row"></div>
+      <div id="statusRow" class="status-scroll"></div>
+    </header>
 
-      <div class="filter-row-bottom">
-        <div id="statusRow" class="status-scroll"></div>
-        <select id="sortSelect" class="sort-select">
-          <option value="updated">최근수정</option>
-          <option value="completed">완료일 ↓</option>
-          <option value="rating">평점 ↓</option>
-          <option value="title">제목 A→Z</option>
+    <div class="sort-bar">
+      <span class="sort-bar-label">정렬 기준</span>
+      <div class="sort-controls">
+        <select id="sortSelect1" class="sort-select" aria-label="1차 정렬 기준">
+          <option value="updated">1차 · 최근수정</option>
+          <option value="completed">1차 · 완료일 ↓</option>
+          <option value="rating">1차 · 평점 ↓</option>
+          <option value="title">1차 · 제목 A→Z</option>
+        </select>
+        <select id="sortSelect2" class="sort-select" aria-label="2차 정렬 기준">
+          <option value="completed">2차 · 완료일 ↓</option>
+          <option value="updated">2차 · 최근수정</option>
+          <option value="rating">2차 · 평점 ↓</option>
+          <option value="title">2차 · 제목 A→Z</option>
         </select>
       </div>
-    </header>
+    </div>
 
     <main id="itemList" class="list"></main>
 
@@ -574,13 +607,16 @@
     category: "소설",
     subCategory: "전체",
     status: "전체",
-    sort: "updated",
+    sort1: localStorage.getItem("dotori_sort1") || "updated",
+    sort2: localStorage.getItem("dotori_sort2") || "completed",
     search: "",
     editingId: null,
     form: {}
   };
 
   const $ = id => document.getElementById(id);
+  $("sortSelect1").value = state.sort1;
+  $("sortSelect2").value = state.sort2;
 
   function showToast(msg) {
     const t = $("toast");
@@ -732,6 +768,22 @@
     }).join("");
   }
 
+  function compareByCriterion(a, b, criterion) {
+    if (criterion === "completed") {
+      if (!a.completedDate && !b.completedDate) return 0;
+      if (!a.completedDate) return 1;
+      if (!b.completedDate) return -1;
+      return b.completedDate.localeCompare(a.completedDate);
+    }
+    if (criterion === "rating") {
+      return (b.rating || 0) - (a.rating || 0);
+    }
+    if (criterion === "title") {
+      return (a.title || "").localeCompare(b.title || "", "ko");
+    }
+    return (b.updatedAt || "").localeCompare(a.updatedAt || "");
+  }
+
   function renderList() {
     const q = state.search.trim().toLowerCase();
     let filtered = state.items.filter(item => {
@@ -746,19 +798,10 @@
     });
 
     filtered.sort((a, b) => {
-      if (state.sort === "completed") {
-        if (!a.completedDate && !b.completedDate) return (b.updatedAt || "").localeCompare(a.updatedAt || "");
-        if (!a.completedDate) return 1;
-        if (!b.completedDate) return -1;
-        return b.completedDate.localeCompare(a.completedDate);
-      }
-      if (state.sort === "rating") {
-        if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
-        return (b.updatedAt || "").localeCompare(a.updatedAt || "");
-      }
-      if (state.sort === "title") {
-        return (a.title || "").localeCompare(b.title || "", "ko");
-      }
+      const primary = compareByCriterion(a, b, state.sort1);
+      if (primary !== 0) return primary;
+      const secondary = compareByCriterion(a, b, state.sort2);
+      if (secondary !== 0) return secondary;
       return (b.updatedAt || "").localeCompare(a.updatedAt || "");
     });
 
@@ -1060,7 +1103,31 @@
   };
   $("searchInput").oninput = e => { state.search = e.target.value; renderList(); };
   $("searchClear").onclick = () => { state.search = ""; $("searchInput").value = ""; renderList(); };
-  $("sortSelect").onchange = e => { state.sort = e.target.value; renderList(); };
+
+  $("sortSelect1").onchange = e => {
+    const next1 = e.target.value;
+    if (next1 === state.sort2) {
+      state.sort2 = state.sort1;
+      $("sortSelect2").value = state.sort2;
+    }
+    state.sort1 = next1;
+    localStorage.setItem("dotori_sort1", state.sort1);
+    localStorage.setItem("dotori_sort2", state.sort2);
+    renderList();
+  };
+
+  $("sortSelect2").onchange = e => {
+    const next2 = e.target.value;
+    if (next2 === state.sort1) {
+      state.sort1 = state.sort2;
+      $("sortSelect1").value = state.sort1;
+    }
+    state.sort2 = next2;
+    localStorage.setItem("dotori_sort1", state.sort1);
+    localStorage.setItem("dotori_sort2", state.sort2);
+    renderList();
+  };
+
   $("btnAdd").onclick = () => openEditModal(null);
   $("btnSave").onclick = saveForm;
   $("btnDelete").onclick = deleteItem;
